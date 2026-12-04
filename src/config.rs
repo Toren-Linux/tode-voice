@@ -1,4 +1,4 @@
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 use std::env;
 use std::fs;
@@ -64,7 +64,7 @@ notify = true
 # "tode voice" = "Tode Voice"
 "#;
 
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(default)]
 pub struct AudioConfig {
     pub backend: String,
@@ -84,7 +84,7 @@ impl Default for AudioConfig {
     }
 }
 
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(default)]
 pub struct SttConfig {
     pub backend: String,
@@ -116,7 +116,7 @@ impl Default for SttConfig {
     }
 }
 
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(default)]
 pub struct CleanupConfig {
     pub backend: String,
@@ -153,7 +153,7 @@ impl CleanupConfig {
     }
 }
 
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(default)]
 pub struct PasteConfig {
     pub auto_paste: bool,
@@ -191,7 +191,7 @@ impl Default for PasteConfig {
     }
 }
 
-#[derive(Debug, Clone, Default, Deserialize)]
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
 #[serde(default)]
 pub struct AppConfig {
     pub audio: AudioConfig,
@@ -246,6 +246,19 @@ pub fn init_config(path: Option<&Path>, force: bool) -> Result<PathBuf, String> 
         return Ok(cfg_path);
     }
     fs::write(&cfg_path, DEFAULT_CONFIG_TOML)
+        .map_err(|e| format!("Failed to write config {}: {e}", cfg_path.display()))?;
+    Ok(cfg_path)
+}
+
+pub fn save_config(cfg: &AppConfig, path: Option<&Path>) -> Result<PathBuf, String> {
+    let cfg_path = path.map(PathBuf::from).unwrap_or_else(default_config_path);
+    if let Some(parent) = cfg_path.parent() {
+        fs::create_dir_all(parent)
+            .map_err(|e| format!("Failed to create config dir {}: {e}", parent.display()))?;
+    }
+    let body =
+        toml::to_string_pretty(cfg).map_err(|e| format!("Failed to serialize config: {e}"))?;
+    fs::write(&cfg_path, format!("# Tode Voice configuration\n\n{body}"))
         .map_err(|e| format!("Failed to write config {}: {e}", cfg_path.display()))?;
     Ok(cfg_path)
 }

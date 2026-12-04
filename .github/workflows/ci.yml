@@ -47,7 +47,9 @@ jobs:
         run: cargo build --release
 
       - name: Validate helper script syntax
-        run: bash -n scripts/setup-gnome-shortcut.sh
+        run: |
+          bash -n scripts/setup-gnome-shortcut.sh
+          bash -n scripts/install.sh
 
   release:
     name: Release Binary
@@ -70,10 +72,13 @@ jobs:
           mkdir -p dist/tode-voice
           cp target/release/tode-voice dist/tode-voice/
           cp README.md dist/tode-voice/
-          cp -r docs scripts systemd dist/tode-voice/
+          cp -r desktop docs scripts systemd dist/tode-voice/
           tar -C dist -czf "tode-voice-${{ github.ref_name }}-linux-x86_64.tar.gz" tode-voice
+          cp "tode-voice-${{ github.ref_name }}-linux-x86_64.tar.gz" "tode-voice-linux-x86_64.tar.gz"
 
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          files: "tode-voice-${{ github.ref_name }}-linux-x86_64.tar.gz"
+          files: |
+            tode-voice-${{ github.ref_name }}-linux-x86_64.tar.gz
+            tode-voice-linux-x86_64.tar.gz

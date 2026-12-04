@@ -1,8 +1,12 @@
 mod audio;
 mod cleanup;
 mod config;
+mod control;
+mod gui;
 mod paste;
+mod setup;
 mod stt;
+mod update;
 
 use audio::{is_recording, play_chime, start_recording, stop_recording, which};
 use clap::{Parser, Subcommand};
@@ -26,7 +30,7 @@ struct Cli {
     config: Option<PathBuf>,
 
     #[command(subcommand)]
-    command: Commands,
+    command: Option<Commands>,
 }
 
 #[derive(Subcommand)]
@@ -43,6 +47,21 @@ enum Commands {
         raw: bool,
         #[arg(long, help = "Print text only")]
         no_paste: bool,
+    },
+    /// Interactive setup wizard
+    Setup,
+    /// Interactive app control center
+    Menu,
+    /// Open the graphical control center
+    Gui,
+    /// Show current status, active backends, and service state
+    Status,
+    /// Control the hold-to-talk systemd user service (start|stop|restart|enable|disable|status|logs)
+    Service { action: String },
+    /// Check for or install updates from GitHub Releases
+    Update {
+        #[arg(long, help = "Only check if an update is available")]
+        check: bool,
     },
     /// Write default config.toml
     InitConfig {
@@ -300,13 +319,19 @@ fn main() -> ExitCode {
     let cli = Cli::parse();
     let cfg_path = cli.config.as_deref();
 
-    let res = match cli.command {
+    let res = match cli.command.unwrap_or(Commands::Gui) {
         Commands::Toggle { raw } => cmd_toggle(cfg_path, raw),
         Commands::Transcribe {
             audio,
             raw,
             no_paste,
         } => cmd_transcribe(cfg_path, &audio, raw, no_paste),
+        Commands::Setup => setup::run_setup(cfg_path),
+        Commands::Menu => control::run_menu(cfg_path),
+        Commands::Gui => gui::run(cfg_path),
+        Commands::Status => control::run_status(cfg_path),
+        Commands::Service { action } => control::run_service(&action),
+        Commands::Update { check } => update::run_update(check),
         Commands::InitConfig { force } => cmd_init_config(cfg_path, force),
         Commands::Doctor => cmd_doctor(cfg_path),
         Commands::Daemon { key, raw } => cmd_daemon(cfg_path, &key, raw),

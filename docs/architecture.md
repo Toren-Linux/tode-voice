@@ -16,11 +16,24 @@ Trigger (toggle shortcut or evdev hold-to-talk daemon)
   └─▶ paste::deliver_text()     ──▶ wl-copy + ydotool/wtype + notify-send
 ```
 
+## GUI and Desktop Launcher
+
+`tode-voice gui` opens the standalone GUI control center in its own window, with no terminal attached. It exposes the control-center actions such as setup, service control, and updates.
+
+The launcher shipped with Tode Voice is `desktop/tode-voice.desktop`; `scripts/install.sh` copies it to `~/.local/share/applications/tode-voice.desktop`. It starts the GUI directly:
+
+```ini
+Exec=tode-voice gui
+Terminal=false
+```
+
+Because `Terminal=false` is set, clicking **Tode Voice** in the application menu opens the standalone window instead of spawning a terminal. For a terminal-based workflow, use `tode-voice menu`.
+
 ## Module Layout
 
 | File | Responsibility |
 | --- | --- |
-| `src/main.rs` | CLI (`clap`), subcommand dispatch, `evdev` hold-to-talk daemon loop |
+| `src/main.rs` | CLI (`clap`), subcommand dispatch (including `gui`), `evdev` hold-to-talk daemon loop |
 | `src/config.rs` | XDG paths, TOML loading, defaults, `init-config` |
 | `src/audio.rs` | Recorder process lifecycle, PID tracking, WAV chime synthesis |
 | `src/stt.rs` | `whisper-cpp`, `faster-whisper`, and multipart `openai-api` STT |
@@ -29,6 +42,8 @@ Trigger (toggle shortcut or evdev hold-to-talk daemon)
 
 ## Troubleshooting
 
+- **The app-menu entry opens a terminal or nothing happens:**
+  Re-run the installer, or copy `desktop/tode-voice.desktop` into `~/.local/share/applications/`, so the entry uses `Exec=tode-voice gui` with `Terminal=false`.
 - **Run diagnostics first:**
   ```bash
   tode-voice doctor

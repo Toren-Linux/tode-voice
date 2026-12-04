@@ -2,13 +2,33 @@
 
 Wispr Flow–style voice dictation for Linux Wayland written in **Rust**, supporting both **local open-source models** (`whisper.cpp`, `faster-whisper`, `ollama`) and **cloud / OpenAI-compatible APIs** (Groq, OpenAI, OpenRouter, vLLM, etc.).
 
-## Quick Start
+## Download & Install
+
+**One-line install (downloads latest release + desktop launcher + systemd service):**
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/Toren-Linux/tode-voice/main/scripts/install.sh | bash
+```
+
+**Or build from source:**
 
 ```bash
 cd ~/code/asura/tode-voice
-cargo install --path .
-tode-voice init-config
-tode-voice doctor
+./scripts/install.sh
+```
+
+The installer also adds **Tode Voice** to your app menu. Clicking it opens the standalone GUI control center directly, without a terminal window.
+
+## Quick Start & Control
+
+```bash
+tode-voice gui           # standalone GUI control center (same window as the "Tode Voice" app-menu entry)
+tode-voice setup         # interactive setup wizard
+tode-voice menu          # terminal-based control center
+tode-voice status        # check dictation, daemon, and backend status
+tode-voice service start # start|stop|restart|enable|disable|status|logs
+tode-voice update        # self-update to the latest GitHub release (--check to preview)
+tode-voice doctor        # verify audio, clipboard, and paste dependencies
 ```
 
 Bind `tode-voice toggle` to a GNOME custom shortcut (default `Super+Space`):
