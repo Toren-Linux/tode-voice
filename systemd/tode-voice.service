@@ -1,0 +1,15 @@
+[Unit]
+Description=Tode Voice hold-to-talk daemon
+# The daemon reads keyboard events via evdev, so start it with the graphical session.
+After=graphical-session.target
+PartOf=graphical-session.target
+
+[Service]
+Type=simple
+Environment=PATH=%h/.cargo/bin:%h/.local/bin:/usr/local/bin:/usr/bin
+ExecStart=/usr/bin/env tode-voice daemon --key KEY_RIGHTALT
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=default.target
